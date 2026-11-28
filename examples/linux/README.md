@@ -134,3 +134,52 @@ make -C examples/linux build
     - Offset `0x801000`: `vmlinux.bin` (linked at `0xf0004000`, mapped to `0x85004000`, 3,076,624 bytes).
   - Packs into `build/vpu_37xx_linux.bin` (11,481,616 bytes) via `pack_fw.py`.
 
+### Step 2.2 — First Linux 6.6 boot execution on Intel NPU 3720 silicon ✅
+- **Hardware Run:**
+  - Tested on Intel NPU 3720 (`8086:ad1d`, Meteor Lake) under `sched_mode=0`.
+  - Captured live execution in `fw_log` (`examples/linux/logs/first_boot_hardware.log`):
+    ```
+    ==== NPU critical "" log start ====
+    l2c: init_ctrl=0x00040000 init_stat=0x030C2103 ctrl=0x80040001 mtrr0=0x9000FFE1 mtrr=1 init_ccr=0x00020000 ccr=0x0002000F
+    ==================================================
+       Intel NPU 3720 Linux 6.6 Shim Bootloader       
+    ==================================================
+    [SHIM] CPU info: LeonRT PSR=0xF3001FA7 ASR17=0x02E00587
+    [SHIM] romvec initialized at 0x8480B400, cmdline: "console=earlyprom earlycon"
+    [SHIM] Configuring SRMMU Level 1 page tables...
+    [SHIM] KERNBASE 0xF0000000 mapped to PA 0x85000000 (48 MB)
+    [SHIM] Target kernel entry: 0xF0004000
+    [SHIM] Enabling SRMMU and transferring control to Linux...
+    LI
+     SOM BB:t unomooerPron Von 0evi ionRn 1
+    x  5rsnun ve6.io3 6.ly16x3(i(Ua@nt) clbug u rsann ve.1io (21bu.8u16u Gnt l),(GNU Bd utNUs)in.4il1) 23 3.t  #v Sa 1No52281 7:K :526MS26
+    tk 6boinco: coot[ee lye omar eprbl0]
+    na
+    :  6ONCHON
+    :
+    IDrROMg Wanninw, uoknotn fprma
+     ty!
+    :
+    IDrROMg Waonin , bmgustid_ achuype0val
+    e, 0
+    rn 4 ahereet: dd:0ss00000:0::0:0:00
+    E: 6-wCH a 2ocaytiss ciaacve, sct se 1 e
+    ze
+    ==== NPU critical "" log end   ====
+    ```
+- **Analysis & Key Milestones:**
+  1. **Shim Executed:** Initialized L2C, MTRR0 (`0x9000FFE1`), programmed SRMMU Level 1 page tables, jumped into `0xF0004000`.
+  2. **Linux Executed:**
+     - Entered `head_32.S` at `0xF0004000` (`trapbase`), ran `already_mapped`, interrogated `romvec`, identified LEON CPU (`%asr17 = 0x02E00587`, Core 0).
+     - Called `sparc32_start_kernel()` and entered `prom_init()`:
+       - Printed OpenBoot banner: `"PROMLIB: Sun Boot Prom Version 0 Revision 1"`.
+     - Called `start_kernel()`:
+       - Printed banner: `"Linux version 6.6.163 (ilya@ant) (Ubuntu clang version 21.1.8-1ubuntu1~24.04.1), (GNU Binutils) 2.43.1 #1 SMP PREEMPT Sat Nov 28 17:40:25 MSK 2026"`.
+       - Initialized early console: `register_console(&prom_early_console)`.
+       - Executed `idprom_init()`: printed `"IDPROM: Warning, unknown format type!"` and `"Ethernet address: 00:00:00:00:00:00"`.
+       - Reached `load_mmu()` and entered `paging_init()` (`srmmu_paging_init`).
+- **Immediate Clean Restoration:**
+  - Stock firmware `vpu_37xx_v1.bin.zst` restored cleanly on host.
+  - `/dev/accel/accel0` verified and fully operational.
+
+

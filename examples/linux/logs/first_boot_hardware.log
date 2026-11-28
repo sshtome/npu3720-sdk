@@ -1,0 +1,28 @@
+==== NPU critical "" log start ====
+l2c: init_ctrl=0x00040000 init_stat=0x030C2103 ctrl=0x80040001 mtrr0=0x9000FFE1 mtrr=1 init_ccr=0x00020000 ccr=0x0002000F
+==================================================
+   Intel NPU 3720 Linux 6.6 Shim Bootloader       
+==================================================
+[SHIM] CPU info: LeonRT PSR=0xF3001FA7 ASR17=0x02E00587
+[SHIM] romvec initialized at 0x8480B400, cmdline: "console=earlyprom earlycon"
+[SHIM] Configuring SRMMU Level 1 page tables...
+[SHIM] KERNBASE 0xF0000000 mapped to PA 0x85000000 (48 MB)
+[SHIM] Target kernel entry: 0xF0004000
+[SHIM] Enabling SRMMU and transferring control to Linux...
+LI
+ SOM BB:t unomooerPron Von 0evi ionRn 1
+x  5rsnun ve6.io3 6.ly16x3(i(Ua@nt) clbug u rsann ve.1io (21bu.8u16u Gnt l),(GNU Bd utNUs)in.4il1) 23 3.t  #v Sa 1No52281 7:K :526MS26
+tk 6boinco: coot[ee lye omar eprbl0]
+na
+:  6ONCHON
+:
+IDrROMg Wanninw, uoknotn fprma
+ ty!
+:
+IDrROMg Waonin , bmgustid_ achuype0val
+e, 0
+rn 4 ahereet: dd:0ss00000:0::0:0:00
+E: 6-wCH a 2ocaytiss ciaacve, sct se 1 e
+ze
+
+==== NPU critical "" log end   ====

@@ -44,16 +44,19 @@ static struct linux_arguments_v0 *s_bootargs_v0_ptr = &s_bootargs_v0;
 
 /* Node handles: root node = 1 */
 #define PROM_NODE_ROOT 1
+#define PROM_NODE_CPU  2
 
 static s32 shim_no_nextnode(s32 node)
 {
-    (void)node;
-    return 0; /* Only 1 node (root) exists */
+    if (node == 0)
+        return PROM_NODE_ROOT; /* next_node(0) = root node */
+    return 0; /* No more siblings at root level */
 }
 
 static s32 shim_no_child(s32 node)
 {
-    (void)node;
+    if (node == PROM_NODE_ROOT)
+        return PROM_NODE_CPU; /* child of root is CPU node */
     return 0;
 }
 
@@ -124,6 +127,7 @@ static s32 shim_pv_getchar(void)
 static void shim_pv_putchar(s32 ch)
 {
     npu_log_putc((char)ch);
+    npu_log_flush();
 }
 
 static s32 shim_pv_nbgetchar(void)
@@ -134,6 +138,7 @@ static s32 shim_pv_nbgetchar(void)
 static s32 shim_pv_nbputchar(s32 ch)
 {
     npu_log_putc((char)ch);
+    npu_log_flush();
     return 1;
 }
 
@@ -143,6 +148,7 @@ static void shim_pv_putstr(char *str, s32 len)
         return;
     for (s32 i = 0; i < len; i++)
         npu_log_putc(str[i]);
+    npu_log_flush();
 }
 
 static void shim_pv_reboot(char *bootstr)
