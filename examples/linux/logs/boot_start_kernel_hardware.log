@@ -1,0 +1,97 @@
+==== NPU critical "" log start ====
+l2c: init_ctrl=0x00040000 init_stat=0x030C2103 ctrl=0x80040001 mtrr0=0x9000FFE1 mtrr=1 init_ccr=0x00020000 ccr=0x0002000F
+==================================================
+   Intel NPU 3720 Linux 6.6 Shim Bootloader       
+==================================================
+[SHIM] CPU info: LeonRT PSR=0xF3001FA7 ASR17=0x02E00587
+[SHIM] romvec initialized at 0x8480D400, cmdline: "earlycon lpj=7000000"
+[SHIM] Configuring SRMMU Level 1 page tables...
+[SHIM] KERNBASE 0xF0000000 mapped to PA 0x85000000 (48 MB)
+[SHIM] Target kernel entry: 0xF0004000
+[SHIM] Enabling SRMMU and transferring control to Linux...
+LI
+ SOM BB:t unomooerPron Von 0evi ionRn 1
+x 5rsnun ve6.io3 6.ly16x3(i(Ua@nt) clbug u rsann ve.1io (21bu.8u16u Gnt l),(GNU Bd utNUs)in.4il1) 26 3.t  #v Sa 1No49288 8:K :526MS26
+tk6boinco: coot[ee lye omar eprbl0]
+na
+: 6ONCHON
+:
+4
+YPELeon3 System-on-a-Chip
+rn4 ahereet: dd:0ss00000:0::0:0:00
+E:6-wCH a 2ocaytiss ciaacve, sct se 1 e
+ze
+ r6gene
+an
+A 6  DM   
+[meyem 0x0000000085000000-0x0000000087ffffff]
+rm6  No   
+pt 
+em
+gh6m Him  
+pt 
+em
+bl6zova se rtneortaac fno e
+h 
+rl
+meEaryy odmora nese es
+no
+ %     0em3dem 0x0000000085000000-0x0000000087ffffff]
+me6seitp m detu [nom  000me000x85000000-000000000x07f00ff08
+ff
+OF stdout device is: /fw_log:a
+:
+6iROMd Buclt reviwe t ee th 1460 tes%of yemo y.
+m
+otU
+g Bonuin..Li..
+el5omrnnd cinma e llye:n arj=co00lp0 700 
+o
+5knknewn oernnl cimmapd lmne rara%ete "earlycon",illsbe wass d tp user soaceee.
+ry6acnt h ctsheesh tabls en 8ie2 s:d 19rder 3%d683, b27es,une)t)
+li)
+e-6chodhaca te leshntabes e40ri (: rd96 2de16r:4 , u 38 ls,eas,
+in
+in5__rt_tg leex.
+ab.
+t
+6 uil1 zostzo mliils,y obouitnggrng off.    Tetal%pag: 12192
+m )
+tomeniau s-ickt:ck:all(zero)hea: al oc:p:offap%srehe%s foff
+r
+6%emo: 43260K/49152K b av(ilae (2120K kernel code, 468K rwdata, 292K rodata, 112K init, 184K bss, 5892K rervKd, s 0K s cme-re%erv, 0Kighlem)h)
+SLUa: H6aliBn=%W32, derdr=0-3, McMin%bjes=0,s=u,s=1,ode%es=1
+RQ6 6_I 64
+7
+6 pu3b20:0/amtappu no  folnd,oearty brot pime
+ byss
+-
+4----[---t---r cu- he-e ]----
+-----
+I
+4 ARN:NG: CPU0 PID: 0 at drivers/char/random.c:896 random_init+0x11c/0x12c
+inc
+cysse g unclr cod tellanckfaimba;  tG ertrRNy enlloptico wecl onnsiluecolyequfntr. sr.
+CPU: 0 PID: 0 Comm: swapper Notet t4int 6.6.163 #6
+[f020cc44 : 
+__warn+0xb8/0x1ac ] 
+[f020cdac : 
+warn_slowpath_fmt+0x74/0x84 ] 
+[f02ec46c : 
+random_init+0x11c/0x12c ] 
+[f02d8994 : 
+start_kernel+0x1ec/0x33c ] 
+[f02daa60 : 
+sparc32_start_kernel+0xf0/0xf8 ] 
+[f02d843c : 
+continue_boot+0x324/0x334 ] 
+[fbafd32b : 
+0xfbafd32b ] 
+ 
+4 --[cend0tra 0000000000000000 ]---
+Coniole6e: colour dummy device 80x25
+tk6coinco: [te 0]e d]tynablna
+tk6boinco: coot[ee lye omar dprab0]d
+isd
+
+[0m==== NPU critical "" log end   ====

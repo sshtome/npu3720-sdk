@@ -42,15 +42,32 @@ static struct linux_mlist_v0 *s_prommap_list = NULL;
 static struct linux_arguments_v0 s_bootargs_v0;
 static struct linux_arguments_v0 *s_bootargs_v0_ptr = &s_bootargs_v0;
 
-/* Node handles: root node = 1 */
-#define PROM_NODE_ROOT 1
-#define PROM_NODE_CPU  2
+/* Standard OpenBoot V0 stdout handle: PROMDEV_TTYA = 1 */
+static char s_stdout_dev = 1; /* PROMDEV_TTYA */
+static char s_stdin_dev  = 1; /* PROMDEV_TTYA */
+
+/* Synthesized IDPROM for Leon3 SoC */
+static u8 s_idprom[32] = {
+    0x01,       /* id_format = 1 */
+    0x32,       /* id_machtype = M_LEON | M_LEON3_SOC */
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* ethaddr */
+    0x00, 0x00, 0x00, 0x00,             /* date */
+    0x00, 0x00, 0x00,                   /* sernum */
+    0x33,                               /* id_cksum (0x01 ^ 0x32 = 0x33) */
+};
+
+/* Node handles: root node = 1, CPU node = 2, Serial/Console node = 3 */
+#define PROM_NODE_ROOT   1
+#define PROM_NODE_CPU    2
+#define PROM_NODE_SERIAL 3
 
 static s32 shim_no_nextnode(s32 node)
 {
     if (node == 0)
-        return PROM_NODE_ROOT; /* next_node(0) = root node */
-    return 0; /* No more siblings at root level */
+        return PROM_NODE_ROOT;
+    if (node == PROM_NODE_CPU)
+        return PROM_NODE_SERIAL; /* sibling of CPU node is serial node */
+    return 0; /* No more siblings */
 }
 
 static s32 shim_no_child(s32 node)
@@ -62,45 +79,102 @@ static s32 shim_no_child(s32 node)
 
 static s32 shim_no_proplen(s32 node, const char *name)
 {
-    (void)node;
     if (!name)
         return -1;
-    if (str_eq(name, "compatible"))
-        return 5;
-    if (str_eq(name, "device_type"))
-        return 4;
-    if (str_eq(name, "mmu-nctx"))
-        return 4;
+
+    if (node == PROM_NODE_ROOT) {
+        if (str_eq(name, "idprom"))
+            return 32;
+        if (str_eq(name, "name"))
+            return 1;
+        if (str_eq(name, "compatible"))
+            return 5;
+    }
+
+    if (node == PROM_NODE_CPU) {
+        if (str_eq(name, "name"))
+            return 4;
+        if (str_eq(name, "device_type"))
+            return 4;
+        if (str_eq(name, "compatible"))
+            return 5;
+        if (str_eq(name, "mmu-nctx"))
+            return 4;
+        if (str_eq(name, "clock-frequency"))
+            return 4;
+        if (str_eq(name, "mid"))
+            return 4;
+    }
+
+    if (node == PROM_NODE_SERIAL) {
+        if (str_eq(name, "name"))
+            return 7;
+        if (str_eq(name, "device_type"))
+            return 7;
+    }
+
     return -1;
 }
 
 static s32 shim_no_getprop(s32 node, const char *name, char *val)
 {
-    (void)node;
     if (!name || !val)
         return -1;
 
-    if (str_eq(name, "compatible")) {
-        val[0] = 'l';
-        val[1] = 'e';
-        val[2] = 'o';
-        val[3] = 'n';
-        val[4] = '\0';
-        return 5;
+    if (node == PROM_NODE_ROOT) {
+        if (str_eq(name, "idprom")) {
+            for (int i = 0; i < 32; i++)
+                val[i] = (char)s_idprom[i];
+            return 32;
+        }
+        if (str_eq(name, "name")) {
+            val[0] = '\0';
+            return 1;
+        }
+        if (str_eq(name, "compatible")) {
+            val[0] = 'l'; val[1] = 'e'; val[2] = 'o'; val[3] = 'n'; val[4] = '\0';
+            return 5;
+        }
     }
 
-    if (str_eq(name, "device_type")) {
-        val[0] = 'c';
-        val[1] = 'p';
-        val[2] = 'u';
-        val[3] = '\0';
-        return 4;
+    if (node == PROM_NODE_CPU) {
+        if (str_eq(name, "name")) {
+            val[0] = 'c'; val[1] = 'p'; val[2] = 'u'; val[3] = '\0';
+            return 4;
+        }
+        if (str_eq(name, "device_type")) {
+            val[0] = 'c'; val[1] = 'p'; val[2] = 'u'; val[3] = '\0';
+            return 4;
+        }
+        if (str_eq(name, "compatible")) {
+            val[0] = 'l'; val[1] = 'e'; val[2] = 'o'; val[3] = 'n'; val[4] = '\0';
+            return 5;
+        }
+        if (str_eq(name, "mmu-nctx")) {
+            *(u32 *)val = 256u;
+            return 4;
+        }
+        if (str_eq(name, "clock-frequency")) {
+            *(u32 *)val = 700000000u; /* 700 MHz */
+            return 4;
+        }
+        if (str_eq(name, "mid")) {
+            *(u32 *)val = 0u;
+            return 4;
+        }
     }
 
-    if (str_eq(name, "mmu-nctx")) {
-        u32 nctx = 256;
-        *(u32 *)val = nctx;
-        return 4;
+    if (node == PROM_NODE_SERIAL) {
+        if (str_eq(name, "name")) {
+            val[0] = 'f'; val[1] = 'w'; val[2] = '_'; val[3] = 'l';
+            val[4] = 'o'; val[5] = 'g'; val[6] = '\0';
+            return 7;
+        }
+        if (str_eq(name, "device_type")) {
+            val[0] = 's'; val[1] = 'e'; val[2] = 'r'; val[3] = 'i';
+            val[4] = 'a'; val[5] = 'l'; val[6] = '\0';
+            return 7;
+        }
     }
 
     return -1;
@@ -114,7 +188,40 @@ static s32 shim_no_setprop(s32 node, const char *name, char *val, s32 len)
 
 static char *shim_no_nextprop(s32 node, char *name)
 {
-    (void)node; (void)name;
+    if (node == PROM_NODE_ROOT) {
+        if (!name || name[0] == '\0')
+            return "name";
+        if (str_eq(name, "name"))
+            return "compatible";
+        if (str_eq(name, "compatible"))
+            return "idprom";
+        return "";
+    }
+
+    if (node == PROM_NODE_CPU) {
+        if (!name || name[0] == '\0')
+            return "name";
+        if (str_eq(name, "name"))
+            return "device_type";
+        if (str_eq(name, "device_type"))
+            return "compatible";
+        if (str_eq(name, "compatible"))
+            return "mmu-nctx";
+        if (str_eq(name, "mmu-nctx"))
+            return "clock-frequency";
+        if (str_eq(name, "clock-frequency"))
+            return "mid";
+        return "";
+    }
+
+    if (node == PROM_NODE_SERIAL) {
+        if (!name || name[0] == '\0')
+            return "name";
+        if (str_eq(name, "name"))
+            return "device_type";
+        return "";
+    }
+
     return "";
 }
 
@@ -127,7 +234,8 @@ static s32 shim_pv_getchar(void)
 static void shim_pv_putchar(s32 ch)
 {
     npu_log_putc((char)ch);
-    npu_log_flush();
+    if (ch == '\n')
+        npu_log_flush();
 }
 
 static s32 shim_pv_nbgetchar(void)
@@ -138,7 +246,8 @@ static s32 shim_pv_nbgetchar(void)
 static s32 shim_pv_nbputchar(s32 ch)
 {
     npu_log_putc((char)ch);
-    npu_log_flush();
+    if (ch == '\n')
+        npu_log_flush();
     return 1;
 }
 
@@ -162,7 +271,6 @@ static void shim_pv_reboot(char *bootstr)
 
 static void shim_pv_printf(const char *fmt, ...)
 {
-    /* Minimal fallback */
     npu_log_puts("[SHIM] ");
     npu_log_puts(fmt ? fmt : "(null)");
 }
@@ -197,7 +305,12 @@ struct linux_romvec *shim_romvec_init(const char *cmdline)
     s_nodeops.no_setprop = shim_no_setprop;
     s_nodeops.no_nextprop = shim_no_nextprop;
 
-    /* Boot arguments */
+    /*
+     * Boot arguments:
+     * In PROM_V0 prom_getbootargs():
+     *   argv[0] is kernel path (ignored by prom_getbootargs())
+     *   argv[1] is first command line argument
+     */
     if (cmdline) {
         int i = 0;
         while (cmdline[i] && i < 99) {
@@ -208,7 +321,9 @@ struct linux_romvec *shim_romvec_init(const char *cmdline)
     } else {
         s_bootargs_v0.args[0] = '\0';
     }
-    s_bootargs_v0.argv[0] = s_bootargs_v0.args;
+    s_bootargs_v0.argv[0] = "vmlinux";
+    s_bootargs_v0.argv[1] = s_bootargs_v0.args;
+    s_bootargs_v0.argv[2] = NULL;
 
     /* Top level romvec */
     s_romvec.pv_magic_cookie = 0x10010407u;
@@ -221,6 +336,9 @@ struct linux_romvec *shim_romvec_init(const char *cmdline)
     s_romvec.pv_v0mem.v0_prommap   = &s_prommap_list;
 
     s_romvec.pv_nodeops = &s_nodeops;
+
+    s_romvec.pv_stdout = &s_stdout_dev;
+    s_romvec.pv_stdin  = &s_stdin_dev;
 
     s_romvec.pv_getchar = shim_pv_getchar;
     s_romvec.pv_putchar = shim_pv_putchar;
@@ -236,4 +354,3 @@ struct linux_romvec *shim_romvec_init(const char *cmdline)
 
     return &s_romvec;
 }
-

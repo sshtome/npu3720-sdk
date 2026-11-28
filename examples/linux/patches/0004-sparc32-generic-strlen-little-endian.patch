@@ -1,0 +1,25 @@
+--- a/arch/sparc/include/asm/string.h
++++ b/arch/sparc/include/asm/string.h
+@@ -38,8 +38,10 @@ int memcmp(const void *,const void *,__kernel_size_t);
+ int memcmp(const void *,const void *,__kernel_size_t);
+ 
+ /* Now the str*() stuff... */
++#if !defined(__LITTLE_ENDIAN)
+ #define __HAVE_ARCH_STRLEN
+ __kernel_size_t strlen(const char *);
++#endif
+ 
+ #define __HAVE_ARCH_STRNCMP
+ int strncmp(const char *, const char *, __kernel_size_t);
+--- a/arch/sparc/lib/Makefile
++++ b/arch/sparc/lib/Makefile
+@@ -6,7 +6,9 @@ asflags-y := -ansi -DST_DIV0=0x02
+ 
+ lib-$(CONFIG_SPARC32) += ashrdi3.o
+ lib-$(CONFIG_SPARC32) += memcpy.o memset.o
++ifneq ($(CONFIG_CPU_LITTLE_ENDIAN),y)
+ lib-y                 += strlen.o
++endif
+ lib-y                 += checksum_$(BITS).o
+ lib-$(CONFIG_SPARC32) += blockops.o
+ lib-y                 += memscan_$(BITS).o memcmp.o strncmp_$(BITS).o

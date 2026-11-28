@@ -133,8 +133,8 @@ void kmain(void)
     npu_log_hex(asr17_val);
     npu_log_puts("\n");
 
-    /* Initialize romvec with command line */
-    const char *cmdline = "console=earlyprom earlycon";
+    /* Initialize romvec with command line: preset lpj to avoid calibrate_delay hang */
+    const char *cmdline = "earlycon lpj=7000000";
     struct linux_romvec *romvec = shim_romvec_init(cmdline);
     npu_log_puts("[SHIM] romvec initialized at 0x");
     npu_log_hex((u32)romvec);
